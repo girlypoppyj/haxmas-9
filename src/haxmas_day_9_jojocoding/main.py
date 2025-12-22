@@ -50,7 +50,7 @@ class DayScreen(Screen):
         13: "Thirteen GitHub issues",
         14: "Fourteen Python installs",
         15: "Fifteen languages",
-        16: "Sixteen hours-coding",
+        16: "Sixteen hours coding",
         17: "Seventeen days debugging",
         18: "Eighteen merge conflicts",
         19: "Nineteen unmatched brackets",
@@ -69,7 +69,7 @@ class DayScreen(Screen):
     def compose(self) -> ComposeResult:
         with Vertical(id="dialog"):
             yield Label(
-                f"On day #{str(self.day)} of Christmas, my true love gave to me:\n{self.gifts.get(self.day)}"
+                f"On day #{str(self.day)} of Hackmas, my true love gave to me:\n{self.gifts.get(self.day)}"
             )
             with Center():
                 yield Button("Close", id="close")
@@ -109,13 +109,24 @@ class AdventCalendarApp(App):
 
     START_DATE = datetime.date(2025, 12, 1)
 
+    def __init__(self) -> None:
+        self.days_completed = 0
+        super().__init__()
+
     def compose(self) -> ComposeResult:
         """Create child widgets for the app."""
-        yield Header()
+        yield Header(show_clock=True)
         with Grid():
             for day in range(1, 26):
                 yield Button(str(day), id=f"day-{day}")
         yield Footer()
+
+    def on_mount(self) -> None:
+        self.title = "Joshua's Advent Calendar"
+        self.sub_title = "0/25 Days Completed"
+
+    def update_status(self) -> None:
+        self.sub_title = f"{self.days_completed}/25 Days Completed"
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         """Handle button clicks."""
@@ -129,6 +140,8 @@ class AdventCalendarApp(App):
 
         if not button.has_class("opened"):
             button.add_class("opened")
+            self.days_completed += 1
+            self.update_status()
         self.push_screen(DayScreen(int(day)))
 
     def action_toggle_dark(self) -> None:
@@ -144,6 +157,9 @@ class AdventCalendarApp(App):
         for button in all_buttons:
             if button.has_class("opened"):
                 button.remove_class("opened")
+
+        self.days_completed = 0
+        self.update_status()
 
 
 def main():
